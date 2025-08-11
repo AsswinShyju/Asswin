@@ -128,19 +128,16 @@
     <a href="game.html" class="back-button">Back to Game</a>
 
     <script>
-        const data = localStorage.getItem('highScores') || '[]';
-        const scores = JSON.parse(data);
-
         // Check if user is logged in
         const currentUser = localStorage.getItem('currentUser');
         if (!currentUser) {
             window.location.href = 'index.html';
         }
 
-        function loadLeaderboard() {
+        async function loadLeaderboard() {
             try {
-                const data = localStorage.getItem('highScores') || '[]';
-                const scores = JSON.parse(data);
+                const response = await fetch('http://localhost:3000/leaderboard');
+                const scores = await response.json();
 
                 const leaderboardDiv = document.getElementById('leaderboard');
 
@@ -150,7 +147,6 @@
                 }
 
                 leaderboardDiv.innerHTML = scores
-                    .sort((a, b) => b.score - a.score)
                     .map((score, index) => `
                         <div class="score-item">
                             <span class="rank">#${index + 1}</span>
@@ -167,9 +163,8 @@
             }
         }
 
-        // Load leaderboard immediately and refresh every 2 seconds
+        // Load leaderboard when the page loads
         loadLeaderboard();
-        setInterval(loadLeaderboard, 2000);
     </script>
 </body>
 
